@@ -32,12 +32,16 @@ var_anios = ['1994/95', '1995/96', '1996/97', '1997/98', '1998/99', '1999/00',
 df_coffe.set_index(['Country'], inplace=True) #'Coffee type'
 
 df_t_coffe = df_coffe[var_anios].T
-df_t_coffe.shape
 # Shape
 print('Dimension del dataset transformado')
 print(df_t_coffe.shape)
+
+# Visualizacion dataset final
+print('Visualizacion dataset transpuesto')
+print(df_t_coffe.head())
+
 # Construccion de datetime
-df_t_coffe['Fecha'] = pd.to_datetime(df_t_coffe.index, format='%Y/%y')
+df_t_coffe['Fecha'] = pd.to_datetime(df_t_coffe.index, format='%Y/%y') #format='%Y/%y'
 
 # 
 cols = (df_t_coffe.columns)
@@ -47,15 +51,20 @@ print(cols)
 df_melted = df_t_coffe.melt(id_vars=["Fecha"], value_vars=cols, var_name="Country", value_name="Ventas")
 # Dimension
 print('Dimension dataset melt')
-df_melted.shape
+print(df_melted.shape)
 # Reset index
 df_coffe.reset_index(inplace=True)
 
 # Dataset final transformado
 df_final = pd.merge(df_melted, df_coffe[['Country', 'Coffee type']], on='Country', how='left')
-df_final.shape
+# Dimension
+print('Dimension dataset final')
+print(df_final.shape)
 
 # Visualizacion dataset final
+print('Visualizacion dataset para analisis')
 print(df_final.head())
 
-
+# Visualizacion dataset final
+print('Visualizacion dataset transpuesto')
+print(df_t_coffe['Angola'].head())
