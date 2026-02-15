@@ -87,6 +87,62 @@ pct_ceros = ceros / len(df_final) * 100
 print(f"\nRegistros con ventas = 0: {ceros:,} ({pct_ceros:.1f}%)")
 
 # =============================================================================
+# 2b. ANÁLISIS DE PAÍSES SIN CONSUMO REGISTRADO
+# =============================================================================
+print("\n" + "=" * 70)
+print("2b. ANÁLISIS DE PAÍSES SIN CONSUMO REGISTRADO (Ventas = 0)")
+print("=" * 70)
+
+df_ceros = df_final[df_final['Ventas'] == 0]
+
+# Países con más registros en cero
+ceros_por_pais = df_ceros.groupby('Country').size().sort_values(ascending=False)
+print("\n--- Países con más años sin consumo ---")
+for pais, n in ceros_por_pais.items():
+    total_anios = df_final[df_final['Country'] == pais].shape[0]
+    print(f"  {pais:<40s} {n:>2} años sin consumo de {total_anios} ({n/total_anios*100:.0f}%)")
+
+# Años con más países sin consumo
+ceros_por_anio = df_ceros.groupby('Fecha').size().sort_values(ascending=False)
+print("\n--- Años con más países sin consumo ---")
+for fecha, n in ceros_por_anio.items():
+    print(f"  {fecha.year}: {n} países con ventas = 0")
+
+# --- Gráfico: Países sin consumo ---
+fig, axes = plt.subplots(1, 2, figsize=(16, 6))
+
+# Barras horizontales: países con más ceros
+bars = axes[0].barh(range(len(ceros_por_pais)), ceros_por_pais.values,
+                     color='#e74c3c', edgecolor='white')
+axes[0].set_yticks(range(len(ceros_por_pais)))
+axes[0].set_yticklabels(ceros_por_pais.index)
+axes[0].invert_yaxis()
+axes[0].set_xlabel('Años sin consumo registrado')
+axes[0].set_title('Países con Años sin Consumo (Ventas = 0)',
+                   fontsize=13, fontweight='bold')
+for bar, val in zip(bars, ceros_por_pais.values):
+    axes[0].text(bar.get_width() + 0.2, bar.get_y() + bar.get_height()/2,
+                 str(val), va='center', fontsize=9)
+
+# Barras verticales: evolución temporal de ceros
+anios_todos = df_final.groupby('Fecha').size().reset_index(name='total')
+anios_ceros = df_ceros.groupby('Fecha').size().reset_index(name='ceros')
+anios_merge = pd.merge(anios_todos, anios_ceros, on='Fecha', how='left').fillna(0)
+anios_merge['ceros'] = anios_merge['ceros'].astype(int)
+
+axes[1].bar(anios_merge['Fecha'], anios_merge['ceros'],
+            width=300, color='#e74c3c', edgecolor='white', alpha=0.8)
+axes[1].set_title('Países sin Consumo por Año', fontsize=13, fontweight='bold')
+axes[1].set_xlabel('Año')
+axes[1].set_ylabel('Cantidad de países con ventas = 0')
+axes[1].tick_params(axis='x', rotation=45)
+
+plt.tight_layout()
+plt.savefig(f'{OUTPUT_DIR}/01b_paises_sin_consumo.png', bbox_inches='tight')
+plt.close()
+print(f"\n[Gráfico guardado: {OUTPUT_DIR}/01b_paises_sin_consumo.png]")
+
+# =============================================================================
 # 3. ANÁLISIS DE TENDENCIAS TEMPORALES
 # =============================================================================
 print("\n" + "=" * 70)
@@ -121,7 +177,7 @@ axes[0].tick_params(axis='x', rotation=45)
 # Crecimiento anual
 colors = ['#2ecc71' if x >= 0 else '#e74c3c' for x in ventas_por_anio['Crecimiento_%'].dropna()]
 axes[1].bar(ventas_por_anio.index[1:], ventas_por_anio['Crecimiento_%'].dropna(),
-            color=colors, edgecolor='white')
+            width=300, color=colors, edgecolor='white')
 axes[1].axhline(y=0, color='black', linewidth=0.8)
 axes[1].set_title('Tasa de Crecimiento Anual (%)', fontsize=13, fontweight='bold')
 axes[1].set_xlabel('Año')

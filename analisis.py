@@ -66,5 +66,8 @@ print('Visualizacion dataset para analisis')
 print(df_final.head())
 
 # Visualizacion dataset final
-print('Visualizacion dataset transpuesto')
+print('Visualizacion dataset Angola')
 print(df_t_coffe['Angola'].head())
+
+print('Visualizacion dataset Equatorial Guinea')
+print(df_t_coffe['Equatorial Guinea'].head())
