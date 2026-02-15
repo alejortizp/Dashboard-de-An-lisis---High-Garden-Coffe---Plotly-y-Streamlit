@@ -1,8 +1,7 @@
-coffe_db.parquet:Zone.Identifier
 CLAUDE.md
 .env
 .venv
-*.pdf:Zone.Identifier
+*:Zone.Identifier
 /.agent
 /.agents
 /.claude
